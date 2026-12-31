@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menú Rápido - Demo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #f4f4f6;
+      color: #222;
+      padding: 16px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 16px;
+      background: #1f2937;
+      color: #fff;
+      border-radius: 12px;
+    }
+    .producto {
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .info h3 {
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+    .precio {
+      color: #16a34a;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .controles {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-qty {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: #e5e7eb;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-qty:active {
+      background: #d1d5db;
+    }
+    .cantidad {
+      min-width: 20px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .resumen {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .resumen h3 {
+      margin-bottom: 10px;
+      font-size: 17px;
+    }
+    #lista-pedido {
+      list-style: none;
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: #444;
+    }
+    #lista-pedido li {
+      padding: 4px 0;
+      border-bottom: 1px dashed #e5e7eb;
+    }
+    .total-fila {
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+    .acciones {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-ws {
+      flex: 1;
+      background: #25D366;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-limpiar {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>🍔 Menú Rápido</h2>
+    <p style="font-size: 13px; opacity: 0.85; margin-top: 4px;">Arma tu pedido y envíalo por WhatsApp</p>
+  </header>
+
+  <div id="catalogo"></div>
+
+  <div class="resumen">
+    <h3>Tu pedido</h3>
+    <ul id="lista-pedido">
+      <li>Aún no has agregado productos.</li>
+    </ul>
+    <div class="total-fila">
+      <span>Total:</span>
+      <span>$<span id="total">0</span></span>
+    </div>
+    <div class="acciones">
+      <button class="btn-limpiar" onclick="limpiarCarrito()">Limpiar</button>
+      <button class="btn-ws" onclick="enviarWhatsApp()">Enviar por WhatsApp</button>
+    </div>
+  </div>
+
+  <script>
+    // Cambia este número por tu WhatsApp (58 + número sin el 0 inicial)
+    const TELEFONO = "584120000000";
+
+    const productos = [
+      { id: 1, nombre: "Hamburguesa Especial", precio: 5, cantidad: 0 },
+      { id: 2, nombre: "Perro Caliente", precio: 3, cantidad: 0 },
+      { id: 3, nombre: "Refresco 1.5L", precio: 2, cantidad: 0 }
+    ];
+
+    function renderizar() {
+      const catalogo = document.getElementById('catalogo');
+      catalogo.innerHTML = '';
+
+      productos.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'producto';
+        div.innerHTML = `
+          <div class="info">
+            <h3>${p.nombre}</h3>
+            <div class="precio">$${p.precio}</div>
+          </div>
+          <div class="controles">
+            <button class="btn-qty" onclick="cambiarCantidad(${p.id}, -1)">-</button>
+            <span class="cantidad">${p.cantidad}</span>
+            <button class="btn-qty" onclick="cambiarCantidad(${p.id}, 1)">+</button>
+          </div>
+        `;
+        catalogo.appendChild(div);
+      });
+
+      const lista = document.getElementById('lista-pedido');
+      lista.innerHTML = '';
+      let total = 0;
+      let hayProductos = false;
+
+      productos.forEach(p => {
+        if (p.cantidad > 0) {
+          hayProductos = true;
+          const subtotal = p.cantidad * p.precio;
+          total += subtotal;
+          const li = document.createElement('li');
+          li.textContent = `${p.cantidad}x ${p.nombre} — $${subtotal}`;
+          lista.appendChild(li);
+        }
+      });
+
+      if (!hayProductos) {
+        lista.innerHTML = '<li>Aún no has agregado productos.</li>';
+      }
+
+      document.getElementById('total').textContent = total;
+    }
+
+    function cambiarCantidad(id, cambio) {
+      const prod = productos.find(p => p.id === id);
+      if (!prod) return;
+      prod.cantidad = Math.max(0, prod.cantidad + cambio);
+      renderizar();
+    }
+
+    function limpiarCarrito() {
+      productos.forEach(p => p.cantidad = 0);
+      renderizar();
+    }
+
+    function enviarWhatsApp() {
+      const seleccionados = productos.filter(p => p.cantidad > 0);
+      if (seleccionados.length === 0) {
+        alert("Agrega al menos un producto antes de enviar el pedido.");
+        return;
+      }
+      const total = seleccionados.reduce((acc, p) => acc + p.cantidad * p.precio, 0);
+      const lineas = seleccionados.map(p => `- ${p.cantidad}x ${p.nombre} ($${p.cantidad * p.precio})`);
+      const mensaje = `Hola! Quiero hacer el siguiente pedido:\n${lineas.join('\n')}\n\nTotal: $${total}`;
+      const url = `https://wa.me/${TELEFONO}?text=${encodeURIComponent(mensaje)}`;
+      window.open(url, '_blank');
+    }
+
+    renderizar();
+  </script>
+</body>
+</html>
